@@ -13,7 +13,7 @@ STATUS: APPROUVÉ
 | **SEC-01 (`cargo audit`)** | Scan des vulnérabilités de `Cargo.lock` (593 crates) | 0 vulnérabilité, 0 `unsound`, 0 `yanked` | **0 vulnérabilité, 0 `unsound`, 0 `yanked`** (11 CVEs, 2 `unsound` et 4 `yanked` corrigées ; `chrono` `RUSTSEC-2026-0543` conservé visible en warning unique autorisé) | ✅ Conforme |
 | **DENY-01 (`cargo deny`)** | Licences, bans et sources | Exit 0 | **`bans ok, licenses ok, sources ok`** (exit 0) | ✅ Conforme |
 | **LINT-01 (`fmt`, `clippy`, anti-panic)** | Conformité statique Rust & zéro `.unwrap()`/`.expect()` hors tests | 0 erreur, 0 warning manifeste | `cargo fmt --check` OK, `clippy -p jeanne-core -p jeanne-cli --all-targets -- -D warnings` OK (0 warning `thiserror`/`authors`), anti-panic OK | ✅ Conforme |
-| **REN-01 (`just check-renovate`)** | Validation stricte de `.github/renovate.json` | Exit 0 sans migration warning | Validation stricte réussie sans `WARN: Config migration necessary` | ✅ Conforme |
+| **REN-01 (`just check-renovate` + CI)** | Validation stricte de `.github/renovate.json` (`renovate@42` CI & local) | Exit 0 | Compatible `renovate@42.99.0` (Node 22 CI) et `44+` (forme booléenne conservée jusqu'à Node 24) | ✅ Conforme |
 | **REV-01 (`just pre-review` + Go)** | Suite complète de contrôles locaux | 0 erreur | **283 tests passés / 0 échec / 0 ignoré** (`jeanne-core` + `jeanne-cli`), 40 commandes IPC / 40 permissions / 17 TOML OK, build Vite OK (1,69 s), Go `vet`/`test` OK | ✅ Conforme |
 | **Compatibilité `rusqlite 0.44` + `sqlite-vec 0.1.9`** | Suites `storage_m1_sqlite_vec_test` + `rag_hybrid_temporal_test` | 100 % succès | **8/8 + 77/77 tests passés** (0,28 s + 0,16 s) | ✅ Conforme |
 | **CI-01 (PR GitHub Actions)** | Matrice multi-OS (`ubuntu-22.04`, `windows-latest`, `macos-latest`) + Clippy Rust 1.100 workspace complet | 100 % checks verts avant merge `main` | En attente d'ouverture/validation de la PR (prérequis avant fusion `main`) | ⏳ Pré-merge |
@@ -26,7 +26,7 @@ STATUS: APPROUVÉ
 - **RAG hybride (100 itérations)** : P50 **4,10 ms**, P95 **4,89 ms**, Max **5,60 ms** (plafond < 30 ms) — RSS courant **19,41 Mo** / Pic `VmHWM` **19,41 Mo** (plafond < 200 Mo).
 
 ## Observation Mineure
-- `.github/renovate.json` conserve `":dependencyDashboard"` dans `extends` en plus de l'objet `"dependencyDashboard": { "enabled": true, "title": "Renovate Dependency Dashboard" }`, sans avertissement ni erreur sous `renovate-config-validator --strict`.
+- `.github/renovate.json` conserve `dependencyDashboard` booléen + `dependencyDashboardTitle` pour compatibilité avec `renovate@42.99.0` sous Node 22 (`security.yml`). La migration vers l'objet `dependencyDashboard` sera réalisée lors de la montée vers Node 24 (PR `#30`).
 
 ## Critères DoD (Definition of Done)
 - [x] `cargo audit` 100 % vert (0 vulnérabilité, 0 `unsound`, 0 `yanked`, `chrono` conservé visible).

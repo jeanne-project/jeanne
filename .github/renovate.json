@@ -7,10 +7,8 @@
     ":semanticCommits",
     ":rebaseStalePrs"
   ],
-  "dependencyDashboard": {
-    "enabled": true,
-    "title": "Renovate Dependency Dashboard"
-  },
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Renovate Dependency Dashboard",
   "ignorePaths": [
     "**/node_modules/**",
     "**/target/**",

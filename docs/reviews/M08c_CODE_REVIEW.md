@@ -34,7 +34,7 @@ STATUS: APPROUVÉ
 5. **`.cargo/audit.toml:9-10`** :
    - Ajouts strictement limités aux 2 avis `unmaintained` transitifs amont : `RUSTSEC-2025-0081` (`unic-char-property`) et `RUSTSEC-2024-0370` (`proc-macro-error`). Les 5 entrées précédentes sont conservées ; `chrono` (`RUSTSEC-2026-0543`) n'est **pas** ignoré.
 6. **Gouvernance Renovate & Documentation** :
-   - `.github/renovate.json:10-20` : migration vers l'objet `dependencyDashboard` (`enabled: true`, `title`) et ajout de `ignorePaths` (`**/node_modules/**`, `**/target/**`, `.agent/**`, `.agents/**`, `.worktrees/**`).
+   - `.github/renovate.json:10-18` : conservation de `dependencyDashboard` booléen + `dependencyDashboardTitle` pour compatibilité avec `renovate@42.99.0` (Node 22 sur `security.yml`) et ajout de `ignorePaths` (`**/node_modules/**`, `**/target/**`, `.agent/**`, `.agents/**`, `.worktrees/**`).
    - `.github/workflows/renovate.yml:4-15` : suppression du `schedule:` redondant ; seul `workflow_dispatch:` est conservé.
    - `docs/06_CI_CD_AND_METRICS.md` (§2.5 et §4) : documente l'exécuteur planifié unique (Mend Renovate GitHub App) et `ignorePaths`.
 
@@ -44,7 +44,7 @@ STATUS: APPROUVÉ
 
 ## Avertissements & Dette
 - `crates/core/src/storage.rs:667-678` : en cas de dépassement théorique `i64 -> usize` sur architecture 32 bits, `unwrap_or_default()` renverrait silencieusement `0`. Inatteignable sur 64 bits pour un `COUNT(*) >= 0`, mais une gestion explicite (`map_err` ou saturation documentée) serait plus propre.
-- `.github/renovate.json:6` : `":dependencyDashboard"` reste présent dans `extends` en parallèle de l'objet `dependencyDashboard` (lignes 10–13) — redondance mineure sans impact fonctionnel (`renovate-config-validator --strict` vert).
+- `.github/renovate.json` : avertissement de migration `dependencyDashboard` sur les versions récentes de Renovate (44+) — migration volontairement différée jusqu'à la montée de `security.yml` vers Node 24 (PR `#30`), car Node 22 installe `renovate@42.99.0` qui rejette la forme objet.
 - `Cargo.lock` : `libsqlite3-sys 0.41.0` tire `sqlite-wasm-rs 0.7.1`/`rsqlite-vfs 0.2.0` dans le lockfile et coexiste avec deux versions de `hashlink` (`0.8.4` via `yaml-rust2`, `0.12.3` via `rusqlite`) — avertissement bénin uniquement (`cargo deny` vert).
 - Dette tracée hors périmètre `08c` : `chrono` (`RUSTSEC-2026-0543`, migration future vers `jiff` déjà présent transitivement dans `Cargo.lock`), casts `as i64` préexistants (`crates/core/src/storage.rs`), et `read_to_end` du modèle GGUF dans `crates/core/src/local_llm.rs` (à remplacer par mmap / intégration `llama.cpp`).
 

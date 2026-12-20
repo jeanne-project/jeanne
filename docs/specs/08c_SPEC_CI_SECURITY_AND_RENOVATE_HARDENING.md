@@ -35,7 +35,7 @@ Ce document formalise la spécification technique de la tranche `08c` visant à 
 2. Aligner `crates/core/Cargo.toml`, `crates/cli/Cargo.toml` et `apps/desktop/src-tauri/Cargo.toml` sur les dépendances et métadonnées du workspace (`authors.workspace = true`, `thiserror`, `serde`, `serde_json`, `tokio`).
 3. Corriger `clippy::needless_bool` dans `crates/core/src/local_llm.rs`.
 4. Documenter les 2 `unmaintained` transitifs amont dans `.cargo/audit.toml` sans masquer `chrono`.
-5. Migrer le schéma `.github/renovate.json`, ajouter `ignorePaths`, désactiver le `schedule` redondant de `.github/workflows/renovate.yml`, et aligner `docs/06_CI_CD_AND_METRICS.md`.
+5. Ajouter `ignorePaths` dans `.github/renovate.json` (en conservant la forme booléenne de `dependencyDashboard` compatible `renovate@42.99.0` sous Node 22 en CI jusqu'à la migration Node 24), désactiver le `schedule` redondant de `.github/workflows/renovate.yml`, et aligner `docs/06_CI_CD_AND_METRICS.md`.
 
 ---
 
@@ -50,7 +50,7 @@ Ce document formalise la spécification technique de la tranche `08c` visant à 
 
 ### 2.2 Gouvernance Renovate & Documentation
 - `.github/renovate.json` :
-  - `"dependencyDashboard": { "enabled": true, "title": "Renovate Dependency Dashboard" }`.
+  - `"dependencyDashboard": true` et `"dependencyDashboardTitle": "Renovate Dependency Dashboard"` conservés pour compatibilité stricte avec `renovate@42.99.0` (Node 22 dans `security.yml`). La migration vers la forme objet attendra le passage CI à Node 24.
   - `"ignorePaths": ["**/node_modules/**", "**/target/**", ".agent/**", ".agents/**", ".worktrees/**"]`.
 - `.github/workflows/renovate.yml` : conservation du seul déclencheur `workflow_dispatch:` (suppression de `schedule:`).
 - `docs/06_CI_CD_AND_METRICS.md` : mise à jour des sections §2.5 et §4 pour refléter l'exécuteur planifié unique (Mend Renovate GitHub App) et `ignorePaths`.
@@ -63,7 +63,7 @@ Ce document formalise la spécification technique de la tranche `08c` visant à 
 | :--- | :--- | :--- | :--- |
 | **SEC-01** | `cargo audit` | Audit des vulnérabilités de `Cargo.lock` | Code retour 0 : 0 vulnérabilité, 0 `unsound`, 0 `yanked` (`chrono` conservé visible en warning) |
 | **LINT-01** | `cargo clippy --workspace --all-targets -- -D warnings` + `cargo fmt --check` + anti-panic | Conformité Rust 1.100.0, zéro panic et zéro warning manifeste | 0 erreur, 0 warning manifeste (`unused thiserror`/`authors`), 0 `.unwrap()`/`.expect()` hors tests |
-| **REN-01** | `just check-renovate` | Validation stricte de `.github/renovate.json` | Code retour 0 sans `WARN: Config migration necessary` |
+| **REN-01** | `just check-renovate` + CI `Renovate Config Validation` | Validation stricte de `.github/renovate.json` (`renovate@42` CI & local) | Code retour 0 (compatibilité double version ; migration objet différée à Node 24) |
 | **DENY-01** | `cargo deny check licenses bans sources` | Conformité licences/bans/sources | Code retour 0 (`bans ok, licenses ok, sources ok`) |
 | **REV-01** | `just pre-review` + `go vet`/`go test` | Chaîne de qualité locale complète (inclut compatibilité `rusqlite 0.44` + `sqlite-vec 0.1.9`) | Tous tests unitaires, d'intégration et build UI 100 % verts |
 | **CI-01** | PR GitHub Actions (`Fast Feedback CI`, `Security`, `Tauri v2 Matrix Build Check`) | Validation multi-OS complète (`ubuntu-22.04`, `windows-latest`, `macos-latest`) | 100 % des checks verts avant fusion sur `main` |
