@@ -11,9 +11,8 @@ on:
           - 'info'
           - 'debug'
           - 'warn'
-  schedule:
-    # Exécution planifiée hebdomadaire le lundi à 04:00 UTC (après cargo-deny/gitleaks)
-    - cron: '0 4 * * 1'
+  # L'exécution planifiée est assurée exclusivement par l'application GitHub Mend Renovate
+  # afin d'éviter les doubles tableaux de bord et collisions de branches.
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

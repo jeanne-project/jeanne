@@ -7,8 +7,17 @@
     ":semanticCommits",
     ":rebaseStalePrs"
   ],
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Renovate Dependency Dashboard",
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Renovate Dependency Dashboard"
+  },
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/target/**",
+    ".agent/**",
+    ".agents/**",
+    ".worktrees/**"
+  ],
   "timezone": "UTC",
   "labels": ["dependencies"],
   "semanticCommits": "enabled",

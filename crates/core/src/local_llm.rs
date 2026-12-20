@@ -1113,10 +1113,7 @@ pub fn compress_local_prompt(
                     return false;
                 }
             }
-            if m.role == last_user.role && m.content == last_user.content {
-                return false;
-            }
-            true
+            !(m.role == last_user.role && m.content == last_user.content)
         })
         .collect();
 

@@ -664,12 +664,18 @@ impl StorageManager {
 
     /// Calcule les statistiques d'indexation du coffre.
     pub fn get_stats(&self) -> Result<VaultStats> {
-        let total_files: usize = self
-            .conn
-            .query_row("SELECT COUNT(*) FROM files", [], |row| row.get(0))?;
-        let total_chunks: usize =
-            self.conn
-                .query_row("SELECT COUNT(*) FROM chunks", [], |row| row.get(0))?;
+        let total_files: usize = usize::try_from(self.conn.query_row(
+            "SELECT COUNT(*) FROM files",
+            [],
+            |row| row.get::<_, i64>(0),
+        )?)
+        .unwrap_or_default();
+        let total_chunks: usize = usize::try_from(self.conn.query_row(
+            "SELECT COUNT(*) FROM chunks",
+            [],
+            |row| row.get::<_, i64>(0),
+        )?)
+        .unwrap_or_default();
         let last_scan_timestamp: i64 = self.conn.query_row(
             "SELECT COALESCE(MAX(last_modified), 0) FROM files",
             [],
