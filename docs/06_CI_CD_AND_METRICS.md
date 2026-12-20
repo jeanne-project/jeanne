@@ -57,7 +57,8 @@ Ces workflows sont exécutés sur l'infrastructure GitHub Actions via `.github/w
 
 ### 2.5 Gestion Automatisée des Dépendances (Renovate)
 * **Configuration** : `.github/renovate.json` (validé par `just check-renovate` et le job CI `renovate-config-validator`).
-* **Exécution** : Mend Renovate GitHub App (standard recommandé) ou workflow déclenchable `.github/workflows/renovate.yml` (hebdomadaire lundi 04:00 UTC et `workflow_dispatch`).
+* **Exécution** : Mend Renovate GitHub App assure les exécutions planifiées de manière unique. Le workflow `.github/workflows/renovate.yml` est conservé exclusivement en déclenchement manuel (`workflow_dispatch`) afin d'éviter les doubles tableaux de bord et collisions de branches.
+* **Chemins exclus (`ignorePaths`)** : `**/node_modules/**`, `**/target/**`, `.agent/**`, `.agents/**` et `.worktrees/**` sont exclus afin d'éviter toute PR parasite sur les compétences tierces internes.
 * **Règles & Regroupements d'Écosystèmes** :
   - **Écosystème Tauri v2** : Regroupement unifié des dépendances backend Rust (`tauri`, `tauri-build`, `tauri-plugin-*`) et frontend npm (`@tauri-apps/*`) pour préserver l'alignement strict des contrats IPC.
   - **Svelte 5 & Frontend Tooling** : Regroupement de `svelte`, `@sveltejs/vite-plugin-svelte`, `vite` et `typescript`.
@@ -127,7 +128,7 @@ Milestone 8 (Hardening final)  ──> Eval-Driven Maintenance RAG (Golden Datas
 | :--- | :--- | :--- | :--- | :--- |
 | **Fast CI** | `push main`, `pull_request` | GitHub Hosted `ubuntu-22.04` | Format, Clippy strict, Tests, Build UI | **Actif** |
 | **Security & Licenses** | PR, push, Hebdo (Lundi 3h) | GitHub Hosted `ubuntu-22.04` | Gitleaks, cargo-audit, cargo-deny, renovate-lint | **Actif** |
-| **Renovate Dependency Bot** | Hebdo (Lundi 4h), Dispatch | GitHub Hosted / GitHub App | PRs automatisées multi-écosystèmes sécurisées | **Actif** |
+| **Renovate Dependency Bot** | Dispatch manuel (planifié via GitHub App) | GitHub Hosted / GitHub App | PRs automatisées multi-écosystèmes sécurisées | **Actif** |
 | **Tauri Matrix Build** | PR touchant `apps/` ou `crates/` | Windows, Ubuntu, macOS | Validation compilation cross-platform | **Actif** |
 | **Release Packaging** | Tag `v*` | Windows, Ubuntu, macOS | NSIS, MSI, DEB, AppImage, DMG, SHA-256 | **Actif** |
 | **Criterion Benchmarks** | PR de jalon RAG / Inférence | Proxmox Runner auto-hébergé | Suivi de latence et débits tok/s | *Jalon 3-4* |

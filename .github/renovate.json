@@ -9,6 +9,13 @@
   ],
   "dependencyDashboard": true,
   "dependencyDashboardTitle": "Renovate Dependency Dashboard",
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/target/**",
+    ".agent/**",
+    ".agents/**",
+    ".worktrees/**"
+  ],
   "timezone": "UTC",
   "labels": ["dependencies"],
   "semanticCommits": "enabled",
