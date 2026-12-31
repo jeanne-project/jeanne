@@ -479,15 +479,13 @@
 </script>
 
 <div
-  class="search-container"
-  class:is-overlay={!isEmbedded}
-  class:is-embedded={isEmbedded}
+  class={['search-container', isEmbedded ? 'is-embedded' : 'is-overlay']}
   onkeydown={handleKeyDown}
   role="dialog"
   aria-label="Palette d'accès rapide"
   tabindex="-1"
 >
-  <div class="palette-card" class:card-embedded={isEmbedded}>
+  <div class={['palette-card', { 'card-embedded': isEmbedded }]}>
     <!-- Barre de recherche et saisie -->
     <div class="search-bar">
       <div class="search-icon" aria-hidden="true">
@@ -545,8 +543,7 @@
         {#each matchingCommandSuggestions as item, idx}
           <button
             type="button"
-            class="suggestion-item"
-            class:selected={idx === selectedIndex}
+            class={['suggestion-item', { selected: idx === selectedIndex }]}
             onclick={() => { query = item.cmd + ' '; inputElement?.focus(); }}
           >
             <span class="sug-icon">{item.icon}</span>
@@ -570,7 +567,7 @@
         {:else}
           <div class="tasks-scroll">
             {#each tasksList as task}
-              <button type="button" class="task-row" class:task-done={task.checked} onclick={() => toggleTask(task)}>
+              <button type="button" class={['task-row', { 'task-done': task.checked }]} onclick={() => toggleTask(task)}>
                 <input type="checkbox" checked={task.checked} readonly />
                 <span class="task-text">{task.content}</span>
                 <span class="task-file">{task.file_path.split('/').pop()}</span>
@@ -656,8 +653,7 @@
         {#each results as item, index}
           <button
             type="button"
-            class="result-item"
-            class:selected={index === selectedIndex}
+            class={['result-item', { selected: index === selectedIndex }]}
             onclick={() => handleSelectResult(item)}
             onmouseenter={() => { selectedIndex = index; }}
             role="option"
