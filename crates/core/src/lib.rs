@@ -11,6 +11,7 @@ pub mod pii;
 pub mod plugins;
 pub mod productivity;
 pub mod rag;
+pub(crate) mod sse;
 pub mod storage;
 pub mod vault;
 pub mod voice;
