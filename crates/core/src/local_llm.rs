@@ -1050,7 +1050,7 @@ pub fn verify_model_sha256(path: &Path, expected_hex: &str) -> Result<bool, LlmE
         hasher.update(&buffer[..bytes_read]);
     }
 
-    let computed_hash = format!("{:x}", hasher.finalize());
+    let computed_hash = crate::vault::encode_hex_lower(&hasher.finalize());
     let expected_clean = expected_hex.trim().to_lowercase();
 
     if computed_hash == expected_clean {

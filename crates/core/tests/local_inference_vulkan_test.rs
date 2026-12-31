@@ -17,7 +17,6 @@ use jeanne_core::local_llm::{
     resolve_default_model_dir, summarize_in_bullets, synthesize_local_response, translate_text,
     validate_gguf_header, verify_model_sha256,
 };
-use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -43,9 +42,7 @@ fn create_synthetic_gguf_file(extra_bytes: usize) -> (NamedTempFile, String) {
     // Add extra padding bytes to simulate model payload
     bytes.extend(vec![0xAA; extra_bytes]);
 
-    let mut hasher = Sha256::new();
-    hasher.update(&bytes);
-    let expected_hash = format!("{:x}", hasher.finalize());
+    let expected_hash = jeanne_core::vault::compute_sha256(&bytes);
 
     file.write_all(&bytes)
         .expect("Failed to write synthetic GGUF");

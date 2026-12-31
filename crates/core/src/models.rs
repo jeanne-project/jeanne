@@ -632,10 +632,8 @@ date_creation: "2026-01-15T08:00:00Z"
 ---
 Body content"#;
         let matter = gray_matter::Matter::<gray_matter::engine::YAML>::new();
-        let parsed = matter
-            .parse_with_struct::<NoteFrontmatter>(yaml)
-            .ok_or("parse error")?;
-        let fm = parsed.data;
+        let parsed = matter.parse::<NoteFrontmatter>(yaml)?;
+        let fm = parsed.data.ok_or("parse error")?;
 
         assert_eq!(fm.coala_type(), CoalaType::Procedural);
         assert_eq!(fm.status(), NoteStatus::Deprecated);
