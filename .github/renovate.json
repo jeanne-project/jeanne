@@ -7,8 +7,10 @@
     ":semanticCommits",
     ":rebaseStalePrs"
   ],
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Renovate Dependency Dashboard",
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Renovate Dependency Dashboard"
+  },
   "ignorePaths": [
     "**/node_modules/**",
     "**/target/**",
@@ -121,6 +123,12 @@
       "groupName": "GitHub Actions",
       "groupSlug": "github-actions",
       "pinDigests": false
+    },
+    {
+      "description": "Keep keyring on v3 until intentional migration to keyring-core v1 (keyring v4 is a sample app only)",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["keyring"],
+      "allowedVersions": "<4.0.0"
     }
   ]
 }
