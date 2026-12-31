@@ -9,7 +9,7 @@ license.workspace = true
 [dependencies]
 rusqlite = { version = "0.44", features = ["bundled"] }
 sqlite-vec = "0.1"
-notify = "6.1"
+notify = "7.0"
 gray_matter = "0.2"
 thiserror.workspace = true
 serde.workspace = true
