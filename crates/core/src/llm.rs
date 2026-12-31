@@ -1,6 +1,5 @@
 use async_trait::async_trait;
-use eventsource_stream::Eventsource;
-use futures_util::{Stream, StreamExt};
+use futures_util::Stream;
 use serde::{Deserialize, Serialize};
 use std::pin::Pin;
 use std::time::Duration;
@@ -217,7 +216,7 @@ impl LlmProvider for OpenAiClient {
         let (tx, rx) = tokio::sync::mpsc::channel(64);
 
         tokio::spawn(async move {
-            let mut event_stream = response.bytes_stream().eventsource();
+            let mut event_stream = crate::sse::SseStream::new(response.bytes_stream());
 
             loop {
                 tokio::select! {
@@ -226,7 +225,7 @@ impl LlmProvider for OpenAiClient {
                         let _ = tx.send(Err(LlmError::Cancelled)).await;
                         break;
                     }
-                    event_res = event_stream.next() => {
+                    event_res = event_stream.next_event() => {
                         match event_res {
                             Some(Ok(event)) => {
                                 let trimmed = event.data.trim();

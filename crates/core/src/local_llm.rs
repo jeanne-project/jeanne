@@ -5,8 +5,7 @@
 //! et un déchargement immédiat de la RAM (< 200 Mo en < 2 secondes).
 
 use async_trait::async_trait;
-use eventsource_stream::Eventsource;
-use futures_util::{Stream, StreamExt};
+use futures_util::Stream;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -1382,11 +1381,11 @@ async fn try_stream_from_local_daemon(
                     is_remote,
                     is_remote
                 );
-                let mut event_stream = resp.bytes_stream().eventsource();
+                let mut event_stream = crate::sse::SseStream::new(resp.bytes_stream());
                 let mut token_count = 0usize;
                 let mut pii_buffer = crate::pii::PiiSlidingBuffer::new(session.reverse_map.clone());
 
-                while let Some(item) = event_stream.next().await {
+                while let Some(item) = event_stream.next_event().await {
                     if cancellation.is_cancelled() {
                         break;
                     }
