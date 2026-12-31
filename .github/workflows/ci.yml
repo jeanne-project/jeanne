@@ -17,10 +17,10 @@ env:
 jobs:
   rust-static-and-lint:
     name: Rust Static Analysis & Anti-Panic Check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       - name: Install system dependencies (Linux / WebKitGTK)
         run: |
@@ -53,10 +53,10 @@ jobs:
 
   rust-test:
     name: Engine & Storage Tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       - name: Install system dependencies (Linux / WebKitGTK)
         run: |
@@ -70,9 +70,9 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v7
         with:
-          go-version: '1.23'
+          go-version: '1.24'
           cache: false
 
       - name: Build Subprocess Plugins
@@ -87,15 +87,15 @@ jobs:
 
   frontend:
     name: Frontend Build & Typecheck (Svelte 5 / TS)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 26
           cache: 'npm'
           cache-dependency-path: apps/desktop/package-lock.json
 

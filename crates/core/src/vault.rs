@@ -87,11 +87,20 @@ use std::time::Duration;
 use crate::error::JeanneError;
 use crate::storage::StorageManager;
 
+pub(crate) fn encode_hex_lower(bytes: &[u8]) -> String {
+    use std::fmt::Write;
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        let _ = write!(&mut out, "{byte:02x}");
+    }
+    out
+}
+
 /// Calcule le hash SHA-256 déterministe d'un contenu binaire ou textuel (SPEC §3.2).
 pub fn compute_sha256(content: &[u8]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(content);
-    format!("{:x}", hasher.finalize())
+    encode_hex_lower(&hasher.finalize())
 }
 
 /// Observateur de système de fichiers pour la synchronisation du coffre en temps réel.

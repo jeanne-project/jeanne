@@ -6,18 +6,22 @@ use gray_matter::{Matter, engine::YAML};
 pub fn parse_markdown(content: &str) -> Result<(NoteFrontmatter, String)> {
     let matter = Matter::<YAML>::new();
 
-    if let Some(parsed) = matter.parse_with_struct::<NoteFrontmatter>(content) {
-        let body = parsed.content.trim_start_matches(['\r', '\n']).to_string();
-        Ok((parsed.data, body))
-    } else {
-        let parsed = matter.parse(content);
-        if parsed.data.is_none() {
-            let body = parsed.content.trim_start_matches(['\r', '\n']).to_string();
-            Ok((NoteFrontmatter::default(), body))
-        } else {
-            Err(JeanneError::Frontmatter(
-                "Échec de désérialisation du frontmatter YAML dans la note".to_string(),
-            ))
+    match matter.parse::<NoteFrontmatter>(content) {
+        Ok(parsed) => {
+            let raw_body = if parsed.data.is_none()
+                && parsed.matter.is_empty()
+                && parsed.content.is_empty()
+                && !parsed.orig.is_empty()
+            {
+                parsed.orig
+            } else {
+                parsed.content
+            };
+            let body = raw_body.trim_start_matches(['\r', '\n']).to_string();
+            Ok((parsed.data.unwrap_or_default(), body))
         }
+        Err(err) => Err(JeanneError::Frontmatter(format!(
+            "Échec de désérialisation du frontmatter YAML dans la note : {err}"
+        ))),
     }
 }
