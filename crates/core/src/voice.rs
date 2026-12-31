@@ -1,6 +1,7 @@
 use async_trait::async_trait;
+use audioadapter_buffers::direct::InterleavedSlice;
 use cpal::traits::{DeviceTrait, HostTrait};
-use rubato::{FastFixedIn, PolynomialDegree, Resampler};
+use rubato::{Async, FixedAsync, PolynomialDegree, Resampler};
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, RwLock};
 use tokio::sync::Mutex;
@@ -200,7 +201,7 @@ pub enum VoiceError {
 
 pub struct AudioResampler {
     #[allow(dead_code)]
-    resampler: FastFixedIn<f32>,
+    resampler: Async<f32>,
     pub input_sample_rate: u32,
     pub target_sample_rate: u32,
     pub channels: u16,
@@ -216,12 +217,13 @@ impl AudioResampler {
                 "Nombre de canaux invalide (0)".to_string(),
             ));
         }
-        let resampler = FastFixedIn::<f32>::new(
+        let resampler = Async::<f32>::new_poly(
             Self::TARGET_RATE as f64 / input_rate as f64,
             1.0,
             PolynomialDegree::Cubic,
             Self::DEFAULT_CHUNK_SIZE,
             1,
+            FixedAsync::Input,
         )
         .map_err(|e| VoiceError::Resampling(e.to_string()))?;
 
@@ -267,12 +269,13 @@ impl AudioResampler {
         }
 
         let chunk_size = Self::DEFAULT_CHUNK_SIZE;
-        let mut resampler = FastFixedIn::<f32>::new(
+        let mut resampler = Async::<f32>::new_poly(
             target_rate as f64 / input_rate as f64,
             1.0,
             PolynomialDegree::Cubic,
             chunk_size,
             1,
+            FixedAsync::Input,
         )
         .map_err(|e| VoiceError::Resampling(e.to_string()))?;
 
@@ -290,20 +293,20 @@ impl AudioResampler {
                 slice.to_vec()
             };
 
-            let waves = [chunk_vec];
-            let resampled = resampler
-                .process(&waves, None)
+            let adapter = InterleavedSlice::new(&chunk_vec, 1, chunk_size)
                 .map_err(|e| VoiceError::Resampling(e.to_string()))?;
+            let resampled = resampler
+                .process(&adapter, 0, None)
+                .map_err(|e| VoiceError::Resampling(e.to_string()))?;
+            let ch = resampled.take_data();
 
-            if let Some(ch) = resampled.first() {
-                if slice.len() < chunk_size {
-                    let expected_frames = ((slice.len() as f64 * target_rate as f64)
-                        / input_rate as f64)
-                        .round() as usize;
-                    output.extend_from_slice(&ch[..expected_frames.min(ch.len())]);
-                } else {
-                    output.extend_from_slice(ch);
-                }
+            if slice.len() < chunk_size {
+                let expected_frames = ((slice.len() as f64 * target_rate as f64)
+                    / input_rate as f64)
+                    .round() as usize;
+                output.extend_from_slice(&ch[..expected_frames.min(ch.len())]);
+            } else {
+                output.extend_from_slice(&ch);
             }
             offset += chunk_size;
         }
