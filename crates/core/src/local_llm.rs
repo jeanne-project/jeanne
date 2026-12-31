@@ -524,6 +524,11 @@ impl LocalLlmEngine {
             let _permit = generation_permit; // Maintenu jusqu'à la fin de la tâche
             let start = Instant::now();
 
+            if cancellation.is_cancelled() {
+                tracing::debug!("[LocalLLM] Génération annulée avant démarrage du flux.");
+                return;
+            }
+
             tracing::debug!(
                 "[LocalLLM] Début de génération (longueur={} cars, ~{} tokens, timeout={}s, use_gpu={})",
                 prompt.len(),
@@ -1257,6 +1262,10 @@ async fn try_stream_from_local_daemon(
     start: Instant,
     timeout_duration: Duration,
 ) -> Option<usize> {
+    if cancellation.is_cancelled() || start.elapsed() >= timeout_duration {
+        return None;
+    }
+
     let mut endpoints: Vec<String> = Vec::new();
     let has_custom = if let Some(custom) = &config.daemon_endpoint {
         let trimmed = custom.trim();
