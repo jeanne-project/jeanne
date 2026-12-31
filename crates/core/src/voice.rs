@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use audioadapter_buffers::direct::InterleavedSlice;
 use cpal::traits::{DeviceTrait, HostTrait};
+use rubato::audioadapter_buffers::direct::InterleavedSlice;
 use rubato::{Async, FixedAsync, PolynomialDegree, Resampler};
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, RwLock};
@@ -296,7 +296,7 @@ impl AudioResampler {
             let adapter = InterleavedSlice::new(&chunk_vec, 1, chunk_size)
                 .map_err(|e| VoiceError::Resampling(e.to_string()))?;
             let resampled = resampler
-                .process(&adapter, 0, None)
+                .process(&adapter, None)
                 .map_err(|e| VoiceError::Resampling(e.to_string()))?;
             let ch = resampled.take_data();
 
