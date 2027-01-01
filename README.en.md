@@ -10,6 +10,8 @@
 
 <!-- README-I18N:END -->
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jeanne-project/jeanne/badge)](https://scorecard.dev/viewer/?uri=github.com/jeanne-project/jeanne)
+
 Application core of the Jeanne project:
 * `crates/core`: Pure Rust library (Markdown persistence, SQLite, RAG, and orchestration).
 * `apps/desktop`: Tauri v2 desktop application (Svelte UI, floating palette, audio capture).
