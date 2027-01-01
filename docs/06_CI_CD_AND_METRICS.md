@@ -67,8 +67,8 @@ Ces workflows sont exécutés sur l'infrastructure GitHub Actions via `.github/w
   - **Workflows GitHub Actions** : Regroupement et conservation des tags majeurs sans casser les runners.
 * **Garde-fous de Sécurité & Stabilité** :
   - **Délai de rétention (Minimum Release Age)** : 3 jours minimum sur toute mise à jour externe afin de neutraliser les attaques par empoisonnement de la chaîne d'approvisionnement (*supply chain poisoning*) et les versions défectueuses retirées en urgence.
-  - **Priorité Sécurité** : Les correctifs de vulnérabilités (`vulnerabilityAlerts`) bénéficient d'une priorité maximale (`prPriority: 100`).
-  - **Maintenance Lockfile** : Rafraîchissement automatique déterministe des `Cargo.lock` et `package-lock.json` chaque lundi matin.
+  - **Priorité Sécurité** : Les correctifs de vulnérabilités (`vulnerabilityAlerts`) bénéficient d'une priorité maximale (`prPriority: 100`) avec `rangeStrategy: "update-lockfile"` pour ne jamais attendre la fenêtre hebdomadaire.
+  - **Maintenance Lockfile & Stratégie Cargo (`rangeStrategy: "replace"`)** : Pour Cargo, les mises à jour compatibles dans les bornes SemVer de `Cargo.toml` ne génèrent plus de PRs unitaires `--precise` (sources d'échecs sur les dépendances transitives verrouillées comme `syn`) ; elles sont traitées atomiquement par le rafraîchissement hebdomadaire `lockFileMaintenance` (`cargo update` global chaque lundi matin), tandis que les montées majeures/hors-bornes conservent leurs PRs groupées dédiées.
   - **Conformité des Licences** : Toute dépendance introduite par Renovate est automatiquement soumise au contrôle `cargo-deny` (`security.yml`) pour vérifier la conformité stricte avec `deny.toml` (licences permissives MIT, Apache-2.0, BSD).
 
 ---
