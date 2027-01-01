@@ -40,10 +40,16 @@
   },
   "packageRules": [
     {
-      "description": "Prioritize security vulnerability PRs",
+      "description": "Avoid isolated Cargo --precise lockfile PRs that fail on locked transitive crates (e.g. syn); delegate in-range updates to weekly lockFileMaintenance while preserving breaking/out-of-range PRs",
+      "matchManagers": ["cargo"],
+      "rangeStrategy": "replace"
+    },
+    {
+      "description": "Prioritize security vulnerability PRs and allow immediate lockfile updates",
       "matchCurrentVersion": "!/.*-dev/",
       "isVulnerabilityAlert": true,
-      "prPriority": 100
+      "prPriority": 100,
+      "rangeStrategy": "update-lockfile"
     },
     {
       "description": "Group Tauri v2 core, build tooling, frontend plugins, and release action",
