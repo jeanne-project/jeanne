@@ -1,5 +1,5 @@
 module jeanne-pdf-parser
 
-go 1.22.6
+go 1.22
 
 require rsc.io/pdf v0.1.1

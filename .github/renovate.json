@@ -138,6 +138,18 @@
       "enabled": false
     },
     {
+      "description": "Keep minimum Go module directive stable instead of stepping patch by patch (Go libraries in require remain managed)",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["golang"],
+      "enabled": false
+    },
+    {
+      "description": "Keep minimum Python and setuptools compatibility constraints stable in pyproject.toml",
+      "matchManagers": ["pep621"],
+      "matchDepNames": ["python", "setuptools"],
+      "enabled": false
+    },
+    {
       "description": "Keep keyring on v3 until intentional migration to keyring-core v1 (keyring v4 is a sample app only)",
       "matchManagers": ["cargo"],
       "matchPackageNames": ["keyring"],
