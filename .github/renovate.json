@@ -130,6 +130,13 @@
       "pinDigests": false
     },
     {
+      "description": "Keep floating major/minor CI runtime versions (node-version: 26, go-version: 1.27) so runners use cached latest patches instead of downgrading to older patches",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["uses-with"],
+      "matchPackageNames": ["node", "go"],
+      "enabled": false
+    },
+    {
       "description": "Keep keyring on v3 until intentional migration to keyring-core v1 (keyring v4 is a sample app only)",
       "matchManagers": ["cargo"],
       "matchPackageNames": ["keyring"],
