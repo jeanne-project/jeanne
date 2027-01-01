@@ -26,6 +26,7 @@
   "prConcurrentLimit": 5,
   "minimumReleaseAge": "3 days",
   "rebaseWhen": "conflicted",
+  "platformAutomerge": true,
   "prBodyNotes": [
     ":shield: **Jeanne Governance Check** : Assurez-vous que les dépendances mises à jour respectent les licences autorisées (`deny.toml`), les budgets RSS mémoire (< 80 Mo repos / 150 Mo distant / 4.5 Go local) et l'absence d'appels `unwrap/expect` en production (`AGENTS.md`)."
   ],
