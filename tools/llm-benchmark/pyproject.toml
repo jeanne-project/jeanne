@@ -3,7 +3,7 @@ name = "jeanne-llm-benchmark"
 version = "1.0.0"
 description = "Outil de benchmark déterministe pour évaluer l'adéquation des LLMs avec le projet Jeanne"
 readme = "README.md"
-requires-python = ">=3.11.1"
+requires-python = ">=3.11.2"
 dependencies = []
 
 [build-system]
