@@ -45,10 +45,11 @@
       "rangeStrategy": "replace"
     },
     {
-      "description": "Prioritize security vulnerability PRs and allow immediate lockfile updates",
+      "description": "Prioritize security vulnerability PRs, bypass minimumReleaseAge grace period, and allow immediate lockfile updates",
       "matchCurrentVersion": "!/.*-dev/",
       "isVulnerabilityAlert": true,
       "prPriority": 100,
+      "minimumReleaseAge": null,
       "rangeStrategy": "update-lockfile"
     },
     {
@@ -133,7 +134,7 @@
       "description": "Keep floating major/minor CI runtime versions (node-version: 26, go-version: 1.27) so runners use cached latest patches instead of downgrading to older patches",
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["uses-with"],
-      "matchPackageNames": ["node", "go"],
+      "matchDepNames": ["node", "go"],
       "enabled": false
     },
     {
@@ -141,6 +142,13 @@
       "matchManagers": ["cargo"],
       "matchPackageNames": ["keyring"],
       "allowedVersions": "<4.0.0"
+    },
+    {
+      "description": "Auto-merge non-breaking updates (patch, minor, digest) once CI checks pass",
+      "matchUpdateTypes": ["patch", "minor", "digest"],
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash"
     }
   ]
 }
